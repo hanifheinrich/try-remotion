@@ -1,6 +1,9 @@
 import "./index.css";
 import { Composition } from "remotion";
 import { MyComposition } from "./Composition";
+import { loadFont } from "@remotion/google-fonts/Poppins";
+
+const { fontFamily } = loadFont(); 
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -8,10 +11,13 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="MyComp"
         component={MyComposition}
-        durationInFrames={60}
+        durationInFrames={1300}
         fps={30}
-        width={1280}
-        height={720}
+        width={1080}
+        height={1920}
+        defaultProps={{
+          fontFamily,
+        }}
       />
     </>
   );
