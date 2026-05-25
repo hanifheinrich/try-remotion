@@ -1,144 +1,94 @@
-import React from 'react';
 import {
   AbsoluteFill,
   useCurrentFrame,
-  interpolate,
-  spring,
   useVideoConfig,
+  spring,
+  interpolate,
 } from 'remotion';
 import { colors } from '../styles';
+
+const BG = 'linear-gradient(155deg, #0D0D1A 0%, #1A0808 100%)';
+
+const PROBLEMS = [
+  { label: 'Stok alat medis kosong',        color: '#F87171' },
+  { label: 'Antrian RS berjam-jam',          color: '#FB923C' },
+  { label: 'Tidak tahu harus hubungi siapa', color: '#F87171' },
+];
 
 export default function Scene2() {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  // 1. Logic Transisi (Disesuaikan untuk 120 frame)
-  const entrance = spring({ frame, fps, config: { damping: 15 } });
-  
-  // Exit mulai di frame 105 sampai 120
-  const exit = interpolate(
-    frame, 
-    [105, 120], 
-    [1, 0], 
-    { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
-  );
-
-  // 2. Anxiety Shake
-  const shakeX = Math.sin(frame * 1.2) * 5 * (1 - entrance); 
-  const shakeY = Math.cos(frame * 1.2) * 3;
-
-  // 3. UI Elements Entrance
-  const textSpr = spring({ frame: frame - 10, fps, config: { stiffness: 100 } });
-  const searchBarSpr = spring({ frame: frame - 25, fps, config: { damping: 12 } });
+  const headline = spring({ frame: frame - 5, fps, config: { damping: 15, stiffness: 90 } });
 
   return (
-    <AbsoluteFill
-      style={{
-        backgroundColor: colors.bg,
-        justifyContent: 'center',
-        alignItems: 'center',
-        fontFamily: 'Poppins, sans-serif',
-        opacity: exit, 
-      }}
-    >
-      <div style={{
-        transform: `translate(${shakeX}px, ${shakeY}px) translateY(${interpolate(entrance, [0, 1], [100, 0])}px)`,
-        textAlign: 'center',
-        width: '100%',
-        padding: '0 100px'
-      }}>
-        
-        {/* Headline Masalah */}
-        <div style={{ opacity: textSpr, transform: `scale(${interpolate(textSpr, [0, 1], [0.9, 1])})` }}>
-          <h2 style={{ 
-            fontSize: 55, 
-            color: colors.sub, 
-            fontWeight: 600, 
-            margin: 0,
-            letterSpacing: '-1px' 
-          }}>
+    <AbsoluteFill style={{
+      background: BG,
+      fontFamily: 'Poppins, sans-serif',
+      padding: '0 90px',
+      justifyContent: 'center',
+    }}>
+
+      {/* Decorative circles */}
+      <div style={{ position: 'absolute', top: -300, right: -300, width: 750, height: 750, borderRadius: '50%', backgroundColor: 'rgba(248,113,113,0.04)', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', bottom: -250, left: -250, width: 650, height: 650, borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.03)', pointerEvents: 'none' }} />
+
+      <div>
+        {/* Eyebrow */}
+        <p style={{
+          fontSize: 30, fontWeight: 600, color: 'rgba(255,255,255,0.5)',
+          margin: '0 0 14px', letterSpacing: '0.5px',
+          opacity: headline,
+          transform: `translateY(${interpolate(headline, [0, 1], [16, 0])}px)`,
+        }}>
+          Ketika darurat datang...
+        </p>
+
+        {/* Big headline */}
+        <div style={{
+          opacity: headline,
+          transform: `translateY(${interpolate(headline, [0, 1], [40, 0])}px)`,
+          marginBottom: 56,
+        }}>
+          <div style={{ fontSize: 60, fontWeight: 700, color: 'rgba(255,255,255,0.65)', lineHeight: 1, letterSpacing: '-1px' }}>
             Bingung cari
-          </h2>
-          <h1 style={{ 
-            fontSize: 140, 
-            fontWeight: 900, 
-            color: colors.primary, 
-            lineHeight: 0.9,
-            margin: '10px 0 60px 0',
-            letterSpacing: '-5px'
+          </div>
+          <div style={{
+            fontSize: 148, fontWeight: 900, lineHeight: 0.9, letterSpacing: '-6px',
+            color: colors.secondary,
+            textShadow: `0 0 60px ${colors.secondary}60`,
           }}>
             DI MANA?
-          </h1>
-        </div>
-
-        {/* SEARCH BAR MOCKUP */}
-        <div style={{
-          width: '100%',
-          height: 140,
-          backgroundColor: 'white',
-          borderRadius: 35,
-          border: `4px solid ${colors.primary}22`,
-          boxShadow: '0 30px 60px rgba(0,0,0,0.06)',
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 40px',
-          transform: `scale(${searchBarSpr})`,
-          opacity: searchBarSpr,
-          position: 'relative',
-          overflow: 'hidden'
-        }}>
-          <div style={{ 
-            width: 40, 
-            height: 40, 
-            borderRadius: '50%', 
-            border: `5px solid ${colors.primary}`, 
-            marginRight: 25,
-            position: 'relative'
-          }}>
-            <div style={{ 
-              position: 'absolute', 
-              width: 5, 
-              height: 20, 
-              backgroundColor: colors.primary, 
-              bottom: -10, 
-              right: -5, 
-              transform: 'rotate(-45deg)' 
-            }} />
           </div>
-
-          {/* Typing Simulation (Tetap smooth di durasi panjang) */}
-          <div style={{ fontSize: 40, color: colors.sub, fontWeight: 500 }}>
-            { "Cari alat medis...".substring(0, Math.floor(frame / 3)) }
-            <span style={{ opacity: (frame % 20 < 10) ? 1 : 0, color: colors.primary }}>|</span>
-          </div>
-
-          {/* Progress Bar (Dibuat seolah-olah macet lebih lama) */}
-          <div style={{
-            position: 'absolute',
-            bottom: 0,
-            left: 0,
-            height: 8,
-            backgroundColor: colors.primary,
-            width: `${interpolate(frame, [30, 100], [0, 75])}%`, 
-            opacity: 0.3
-          }} />
         </div>
 
-        {/* Warning Badge */}
-        <div style={{
-          marginTop: 60,
-          padding: '15px 40px',
-          backgroundColor: '#FFF1F2',
-          borderRadius: 20,
-          display: 'inline-block',
-          color: '#E11D48',
-          fontSize: 32,
-          fontWeight: 700,
-          opacity: interpolate(frame, [50, 65], [0, 1], {extrapolateLeft: 'clamp'}),
-          transform: `translateY(${interpolate(frame, [50, 65], [20, 0], {extrapolateLeft: 'clamp'})}px)`
+        {/* Problem pills */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {PROBLEMS.map(({ label, color }, i) => {
+            const spr = spring({ frame: frame - (40 + i * 12), fps, config: { damping: 14 } });
+            return (
+              <div key={i} style={{
+                display: 'flex', alignItems: 'center', gap: 20,
+                backgroundColor: 'rgba(255,255,255,0.06)',
+                border: `1px solid ${color}40`,
+                borderRadius: 18, padding: '20px 28px',
+                opacity: spr,
+                transform: `translateX(${interpolate(spr, [0, 1], [-30, 0])}px)`,
+              }}>
+                <div style={{ width: 12, height: 12, borderRadius: '50%', backgroundColor: color, flexShrink: 0, boxShadow: `0 0 10px ${color}80` }} />
+                <span style={{ fontSize: 32, fontWeight: 700, color: 'white' }}>{label}</span>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Sub */}
+        <p style={{
+          marginTop: 44, fontSize: 28, color: 'rgba(255,255,255,0.45)', fontWeight: 500,
+          opacity: spring({ frame: frame - 76, fps, config: { damping: 15 } }),
         }}>
-          ⚠️ Stok alat sewa kosong
-        </div>
+          Dampingi.id hadir sebagai solusinya.
+        </p>
       </div>
     </AbsoluteFill>
   );

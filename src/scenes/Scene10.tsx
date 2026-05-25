@@ -1,144 +1,110 @@
-import React from 'react';
 import {
   AbsoluteFill,
   useCurrentFrame,
-  interpolate,
-  spring,
   useVideoConfig,
+  spring,
+  interpolate,
 } from 'remotion';
-import {colors} from '../styles';
+import { colors } from '../styles';
+
+const BG = 'linear-gradient(155deg, #00A79D 0%, #0369A1 100%)';
+
+const ITEMS = [
+  { title: 'Tenaga Medis Terverifikasi', desc: 'Perawat & dokter berlisensi resmi',   delay: 18 },
+  { title: 'SOP Klinis Ketat',           desc: 'Prosedur medis standar nasional',      delay: 34 },
+  { title: 'Laporan Real-time',          desc: 'Update kondisi pasien setiap saat',    delay: 50 },
+];
 
 export default function Scene10() {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const entrance = spring({ frame, fps, config: { damping: 15 } });
-  
-  // Logic untuk memunculkan list item satu per satu
-  const item1 = spring({ frame: frame - 20, fps, config: { damping: 12 } });
-  const item2 = spring({ frame: frame - 35, fps, config: { damping: 12 } });
-  const item3 = spring({ frame: frame - 50, fps, config: { damping: 12 } });
+  const titleIn = spring({ frame, fps, config: { damping: 15, stiffness: 80 } });
+  const iconIn  = spring({ frame, fps, config: { damping: 12, stiffness: 100 } });
+  const quoteIn = interpolate(frame, [65, 82], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 
   return (
-    <AbsoluteFill style={{ 
-      backgroundColor: '#F8FAFC', 
+    <AbsoluteFill style={{
+      background: BG,
       fontFamily: 'Poppins, sans-serif',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '0 60px'
+      padding: '80px 90px',
+      display: 'flex', flexDirection: 'column', justifyContent: 'center',
     }}>
-      
-      {/* 1. ICON UTAMA: Perisai dengan Hati (Simbol Perlindungan & Kasih Sayang) */}
+
+      {/* Decorative circles */}
+      <div style={{ position: 'absolute', top: -300, right: -300, width: 750, height: 750, borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.07)', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', bottom: -250, left: -250, width: 650, height: 650, borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.05)', pointerEvents: 'none' }} />
+
+      {/* Shield icon */}
       <div style={{
-        width: 220,
-        height: 220,
-        backgroundColor: colors.primary,
-        borderRadius: '60px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: 60,
-        boxShadow: `0 30px 60px ${colors.primary}33`,
-        transform: `scale(${entrance}) rotate(${interpolate(entrance, [0, 1], [-10, 0])}deg)`,
-        opacity: entrance
+        width: 100, height: 100, borderRadius: 28,
+        backgroundColor: 'rgba(255,255,255,0.15)',
+        border: '1px solid rgba(255,255,255,0.3)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        marginBottom: 32,
+        transform: `scale(${iconIn}) rotate(${interpolate(iconIn, [0, 1], [-8, 0])}deg)`,
+        opacity: iconIn,
       }}>
-        <svg width="120" height="120" viewBox="0 0 24 24" fill="white">
-          <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.5h3l-4 4.5v-3H8l4-4.5v3z"/>
+        <svg width="52" height="52" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L3 6v6c0 5.25 3.75 10.15 9 11.5C17.25 22.15 21 17.25 21 12V6L12 2z" fill="rgba(255,255,255,0.2)" stroke="white" strokeWidth="1.8" strokeLinejoin="round" />
+          <path d="M9 12l2 2 4-4" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </div>
 
-      {/* 2. HEADLINE */}
-      <div style={{ textAlign: 'center', marginBottom: 60 }}>
-        <h1 style={{ 
-          fontSize: 100, 
-          fontWeight: 900, 
-          color: colors.text, 
-          lineHeight: 1, 
-          margin: 0,
-          letterSpacing: '-4px'
-        }}>
-          PENANGANAN <br/>
-          <span style={{color: colors.primary}}>TERSTANDAR</span>
-        </h1>
-      </div>
-
-      {/* 3. CHECKLIST BOX (Simulasi Profesionalisme) */}
+      {/* Headline */}
       <div style={{
-        width: '100%',
-        maxWidth: 700,
-        backgroundColor: 'white',
-        borderRadius: '40px',
-        padding: '50px',
-        boxShadow: '0 20px 50px rgba(0,0,0,0.05)',
-        border: '1px solid #E2E8F0'
+        marginBottom: 48,
+        opacity: titleIn,
+        transform: `translateY(${interpolate(titleIn, [0, 1], [28, 0])}px)`,
       }}>
-        {/* Item 1 */}
-        <CheckItem 
-          label="Tenaga Medis Terverifikasi" 
-          progress={item1} 
-        />
-        {/* Item 2 */}
-        <CheckItem 
-          label="SOP Klinis yang Ketat" 
-          progress={item2} 
-          style={{marginTop: 30}}
-        />
-        {/* Item 3 */}
-        <CheckItem 
-          label="Laporan Kondisi Real-time" 
-          progress={item3} 
-          style={{marginTop: 30}}
-        />
+        <div style={{ fontSize: 100, fontWeight: 900, color: 'white', lineHeight: 1, letterSpacing: '-4px', textShadow: '0 4px 20px rgba(0,0,0,0.15)' }}>
+          PENANGANAN
+        </div>
+        <div style={{ fontSize: 100, fontWeight: 900, color: 'rgba(255,255,255,0.75)', lineHeight: 1, letterSpacing: '-4px' }}>
+          TERSTANDAR
+        </div>
       </div>
 
-      {/* 4. FOOTER QUOTE */}
-      <p style={{
-        marginTop: 60,
-        fontSize: 36,
-        color: colors.sub,
-        fontWeight: 500,
-        opacity: interpolate(frame, [60, 80], [0, 1])
-      }}>
-        Pasien tenang, keluarga senang.
-      </p>
+      {/* Checklist */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {ITEMS.map(({ title, desc, delay }, i) => {
+          const spr = spring({ frame: frame - delay, fps, config: { damping: 14 } });
+          return (
+            <div key={i} style={{
+              display: 'flex', alignItems: 'center', gap: 22,
+              backgroundColor: 'rgba(255,255,255,0.12)',
+              border: '1px solid rgba(255,255,255,0.2)',
+              borderRadius: 20, padding: '20px 26px',
+              opacity: spr,
+              transform: `translateX(${interpolate(spr, [0, 1], [-24, 0])}px)`,
+            }}>
+              <div style={{
+                width: 48, height: 48, borderRadius: '50%',
+                backgroundColor: spr > 0.7 ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.1)',
+                border: '1px solid rgba(255,255,255,0.3)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+              }}>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 12l5 5L19 7" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+              <div>
+                <div style={{ fontSize: 32, fontWeight: 800, color: 'white', letterSpacing: '-0.5px' }}>{title}</div>
+                <div style={{ fontSize: 22, color: 'rgba(255,255,255,0.65)', fontWeight: 500, marginTop: 2 }}>{desc}</div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
 
+      {/* Quote */}
+      <p style={{
+        marginTop: 40, fontSize: 28, color: 'rgba(255,255,255,0.6)', fontWeight: 500,
+        opacity: quoteIn,
+        transform: `translateY(${interpolate(quoteIn, [0, 1], [12, 0])}px)`,
+      }}>
+        Pasien tenang. Keluarga senang.
+      </p>
     </AbsoluteFill>
   );
 }
-
-// Sub-komponen untuk Checklist
-const CheckItem = ({ label, progress, style }: any) => {
-  return (
-    <div style={{ 
-      display: 'flex', 
-      alignItems: 'center', 
-      gap: '25px', 
-      opacity: progress,
-      transform: `translateX(${interpolate(progress, [0, 1], [-30, 0])}px)`,
-      ...style 
-    }}>
-      <div style={{
-        width: 50,
-        height: 50,
-        borderRadius: '50%',
-        backgroundColor: progress > 0.8 ? '#10B981' : '#F1F5F9',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        color: 'white',
-        fontSize: 30,
-        transition: 'background-color 0.3s'
-      }}>
-        ✓
-      </div>
-      <span style={{ 
-        fontSize: 38, 
-        fontWeight: 700, 
-        color: colors.text,
-        letterSpacing: '-1px'
-      }}>{label}</span>
-    </div>
-  );
-};

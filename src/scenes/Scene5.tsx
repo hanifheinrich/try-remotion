@@ -1,141 +1,100 @@
-import React from 'react';
 import {
   AbsoluteFill,
   useCurrentFrame,
-  interpolate,
-  spring,
   useVideoConfig,
+  spring,
+  interpolate,
 } from 'remotion';
 import { colors } from '../styles';
+
+const BG = 'linear-gradient(155deg, #00C4B8 0%, #0EA5E9 100%)';
 
 export default function Scene5() {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  // 1. TRANSISI GLOBAL (Smooth Entrance)
-  // Menangani transisi masuknya seluruh scene
-  const globalEntrance = spring({ 
-    frame, 
-    fps, 
-    config: { damping: 20, stiffness: 60 } 
-  });
-
-  const sceneOpacity = interpolate(globalEntrance, [0, 1], [0, 1]);
-  const sceneSlide = interpolate(globalEntrance, [0, 1], [40, 0]); // Bergeser dari bawah ke atas
-
-  // 2. INTERNAL ANIMATIONS (Logo & Text)
-  // Kita beri sedikit delay (frame - 15) agar transisi global selesai dulu sedikit
-  const drawHeart = spring({ 
-    frame: frame - 15, 
-    fps, 
-    config: { damping: 14, stiffness: 100 } 
-  });
-  
-  const popCross = spring({ 
-    frame: frame - 45, 
-    fps, 
-    config: { damping: 12, stiffness: 120 } 
-  });
-  
-  const textReveal = spring({ 
-    frame: frame - 65, 
-    fps, 
-    config: { damping: 15 } 
-  });
+  const sceneIn   = spring({ frame, fps, config: { damping: 18, stiffness: 60 } });
+  const drawHeart = spring({ frame: frame - 12, fps, config: { damping: 14, stiffness: 100 } });
+  const popCross  = spring({ frame: frame - 42, fps, config: { damping: 12, stiffness: 120 } });
+  const brandIn   = spring({ frame: frame - 62, fps, config: { damping: 15 } });
+  const tagIn     = spring({ frame: frame - 90, fps, config: { damping: 15 } });
 
   return (
-    <AbsoluteFill style={{ 
-      backgroundColor: 'white', 
-      justifyContent: 'center', 
-      alignItems: 'center',
+    <AbsoluteFill style={{
+      background: BG,
+      justifyContent: 'center', alignItems: 'center',
       fontFamily: 'Poppins, sans-serif',
-      zIndex: 100,
-      opacity: sceneOpacity, // Smooth fade-in
+      opacity: interpolate(sceneIn, [0, 1], [0, 1]),
     }}>
-      
-      {/* Wrapper untuk efek Slide-up */}
-      <div style={{ 
-        textAlign: 'center',
-        transform: `translateY(${sceneSlide}px)`,
-        width: '100%'
-      }}>
-        
-        {/* HEADLINE: Kini, ada solusi pasti... */}
-        <h2 style={{ 
-          fontSize: 48, 
-          color: colors.sub, 
-          fontWeight: 600, 
-          marginBottom: 60,
-          opacity: globalEntrance,
-        }}>
-          Kini, ada solusi pasti...
-        </h2>
 
-        {/* LOGO AREA */}
-        <div style={{ 
-          display: 'flex', 
-          alignItems: 'center', 
-          justifyContent: 'center', 
-          gap: '35px' 
-        }}>
-          {/* SVG ICON */}
-          <div style={{ 
-            transform: `scale(${interpolate(drawHeart, [0, 1], [0.8, 1])})`,
-            opacity: drawHeart
-          }}>
-            <svg width="220" height="220" viewBox="0 0 200 200" style={{ overflow: 'visible' }}>
+      {/* Decorative circles */}
+      <div style={{ position: 'absolute', top: -350, right: -350, width: 900, height: 900, borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.08)', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', bottom: -300, left: -300, width: 800, height: 800, borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.06)', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 400, background: 'linear-gradient(to bottom, rgba(255,255,255,0.08), transparent)', pointerEvents: 'none' }} />
+
+      <div style={{
+        textAlign: 'center',
+        transform: `translateY(${interpolate(sceneIn, [0, 1], [40, 0])}px)`,
+        width: '100%', padding: '0 80px',
+      }}>
+
+        {/* Eyebrow */}
+        <p style={{ fontSize: 36, color: 'rgba(255,255,255,0.8)', fontWeight: 600, marginBottom: 52, opacity: sceneIn }}>
+          Kini, ada solusi pasti...
+        </p>
+
+        {/* Logo row */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 32, marginBottom: 64 }}>
+
+          {/* Heart + cross */}
+          <div style={{ transform: `scale(${interpolate(drawHeart, [0, 1], [0.8, 1])})`, opacity: drawHeart }}>
+            <svg width="210" height="210" viewBox="0 0 200 200" style={{ overflow: 'visible' }}>
               <path
-                d="M100 178 C 100 178 186 128 186 74 C 186 38 148 22 118 44 C 108 51 100 64 100 64 C 100 64 92 51 82 44 C 52 22 14 38 14 74 C 14 128 100 178 100 178 Z"
+                d="M100 178 C100 178 186 128 186 74 C186 38 148 22 118 44 C108 51 100 64 100 64 C100 64 92 51 82 44 C52 22 14 38 14 74 C14 128 100 178 100 178 Z"
                 fill="none"
-                stroke={colors.primary}
-                strokeWidth="15"
+                stroke="white"
+                strokeWidth="14"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeDasharray="650"
                 strokeDashoffset={650 * (1 - drawHeart)}
               />
-              <g style={{ 
-                opacity: popCross, 
-                transform: `scale(${popCross})`, 
-                transformOrigin: '100px 92px' 
-              }}>
-                <rect x="90" y="60" width="20" height="64" rx="10" fill={colors.primary} />
-                <rect x="68" y="82" width="64" height="20" rx="10" fill={colors.primary} />
+              <g style={{ opacity: popCross, transform: `scale(${popCross})`, transformOrigin: '100px 92px' }}>
+                <rect x="91" y="62" width="18" height="60" rx="9" fill="white" />
+                <rect x="70" y="83" width="60" height="18" rx="9" fill="white" />
               </g>
             </svg>
           </div>
 
-          {/* WORDMARK TEXT */}
+          {/* Wordmark */}
           <div style={{
-            fontSize: 130,
-            fontWeight: 500,
-            color: colors.primary,
-            letterSpacing: '-4px',
-            opacity: textReveal,
-            transform: `translateX(${interpolate(textReveal, [0, 1], [-30, 0])}px)`,
-            whiteSpace: 'nowrap'
+            fontSize: 130, fontWeight: 600,
+            color: 'white', letterSpacing: '-5px',
+            textShadow: '0 4px 30px rgba(0,0,0,0.15)',
+            opacity: brandIn,
+            transform: `translateX(${interpolate(brandIn, [0, 1], [-28, 0])}px)`,
+            whiteSpace: 'nowrap',
           }}>
             Dampingi.id
           </div>
         </div>
 
-        {/* TAGLINE BADGE */}
+        {/* Tagline badge */}
         <div style={{
-          marginTop: 80,
-          padding: '25px 60px',
-          backgroundColor: '#1E293B',
-          borderRadius: 25,
-          color: 'white',
-          fontSize: 32,
-          fontWeight: 700,
-          opacity: textReveal,
-          transform: `translateY(${interpolate(textReveal, [0, 1], [30, 0])}px)`,
-          boxShadow: '0 20px 50px rgba(0,0,0,0.1)'
+          display: 'inline-flex', alignItems: 'center', gap: 16,
+          padding: '22px 52px',
+          backgroundColor: 'rgba(255,255,255,0.18)',
+          border: '1px solid rgba(255,255,255,0.35)',
+          borderRadius: 22,
+          color: 'white', fontSize: 30, fontWeight: 700,
+          opacity: tagIn,
+          transform: `translateY(${interpolate(tagIn, [0, 1], [28, 0])}px)`,
+          backdropFilter: 'blur(10px)',
         }}>
-          Pendampingan Medis Profesional di Rumah Anda
+          <div style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: 'white', flexShrink: 0 }} />
+          Perawatan kesehatan langsung di rumah Anda
         </div>
       </div>
-
     </AbsoluteFill>
   );
 }
